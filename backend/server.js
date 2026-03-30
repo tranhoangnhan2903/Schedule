@@ -3,10 +3,14 @@ import cors from "cors";
 import sqlite3 from "sqlite3";
 import fs from "fs";
 import path from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 const port = Number(process.env.PORT || 4000);
-const dbPath = process.env.DB_PATH || "/app/data/clinic-calendar.db";
+const dbPath = process.env.DB_PATH || path.join(__dirname, "..", "data", "clinic-calendar.db");
 
 const defaultUsers = [
   { username: "admin", password: "123456", name: "Quan tri he thong", role: "admin" },
@@ -659,8 +663,17 @@ app.post("/api/rules/apply-day", async (req, res) => {
   }
 });
 
+// Serve frontend static files in production
+const frontendDist = path.join(__dirname, "..", "frontend", "dist");
+if (fs.existsSync(frontendDist)) {
+  app.use(express.static(frontendDist));
+  app.get("*", (_req, res) => {
+    res.sendFile(path.join(frontendDist, "index.html"));
+  });
+}
+
 initDb().then(() => {
-  app.listen(port, () => {
-    console.log(`Backend running on port ${port}`);
+  app.listen(port, "0.0.0.0", () => {
+    console.log(`Server running on http://0.0.0.0:${port}`);
   });
 });

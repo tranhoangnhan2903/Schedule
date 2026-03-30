@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
-const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:4000";
+const apiUrl = import.meta.env.VITE_API_URL || "";
 const authStorageKey = "clinic_auth_user";
 
 function pad(value) {
