@@ -76,6 +76,8 @@ button {
 .rule-panel,
 .admin-panel {
   padding: 24px 26px;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .eyebrow,
@@ -234,13 +236,13 @@ button {
 /* ── Layout ── */
 .layout {
   display: grid;
-  grid-template-columns: minmax(560px, 1fr) minmax(480px, 1fr);
+  grid-template-columns: 1fr 1fr;
   gap: 20px;
   align-items: start;
 }
 
 .layout.no-rule-panel {
-  grid-template-columns: minmax(560px, 1fr) minmax(480px, 1fr);
+  grid-template-columns: 1fr 1fr;
 }
 
 .panel-head,
@@ -294,7 +296,8 @@ button {
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 10px;
+  gap: 8px;
+  overflow: hidden;
 }
 
 .day-card {
@@ -303,7 +306,9 @@ button {
   justify-content: flex-start;
   aspect-ratio: 1 / 1;
   min-height: 0;
-  padding: 11px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 10px;
   border: 1.5px solid rgba(23, 50, 77, 0.1);
   border-radius: 16px;
   background: linear-gradient(180deg, #fff, #f6f9fb);
@@ -376,8 +381,7 @@ button {
 /* Đỏ nhạt — có dữ liệu nhưng chưa đủ bác sĩ */
 .day-card.has-data:not(.selected):not(.doctor-ready) {
   background: linear-gradient(180deg, #fef0ef, #fde4e1);
-  border-color: rgba(210, 70, 55, 0.3);
-  box-shadow: 0 0 10px rgba(210, 70, 55, 0.12);
+  border-color: rgba(210, 70, 55, 0.35);
 }
 
 .day-card.has-data:not(.selected):not(.doctor-ready) .metric-line {
@@ -396,27 +400,27 @@ button {
   color: #993325;
 }
 
-/* Xanh dương nhạt — đủ bác sĩ */
+/* Xanh lá cây sáng — đủ bác sĩ */
 .day-card.doctor-ready:not(.selected) {
-  background: linear-gradient(180deg, #eaf4ff, #d9ecff);
-  border-color: rgba(56, 132, 220, 0.4);
-  box-shadow: 0 0 12px rgba(56, 132, 220, 0.2), 0 0 4px rgba(56, 132, 220, 0.12);
+  background: linear-gradient(180deg, #e8f9ee, #c8f0d4);
+  border-color: rgba(34, 172, 77, 0.5);
+  border-width: 2px;
 }
 
 .day-card.doctor-ready:not(.selected) .metric-line {
-  background: rgba(56, 132, 220, 0.1);
+  background: rgba(34, 172, 77, 0.12);
 }
 
 .day-card.doctor-ready:not(.selected) .metric-label {
-  color: #2a6cb5;
+  color: #1a8a42;
 }
 
 .day-card.doctor-ready:not(.selected) .metric-value {
-  color: #1d5a9e;
+  color: #157a38;
 }
 
 .day-card.doctor-ready:not(.selected) .day-number {
-  color: #1d5a9e;
+  color: #157a38;
 }
 
 .day-card.selected .metric-line {
@@ -599,7 +603,6 @@ button {
 table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 860px;
 }
 
 th {

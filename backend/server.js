@@ -286,15 +286,16 @@ async function autoFillMonth(month) {
       }
       continue;
     }
+    if (existing) continue;
 
-    await run(`
-      INSERT INTO day_schedule (date_key, doctors_json, rule_note, doctor_ready, session_limit_sang, session_limit_chieu, is_manual)
-      VALUES (?, '[]', ?, 0, ?, ?, 0)
-      ON CONFLICT(date_key) DO UPDATE SET
-        rule_note = excluded.rule_note,
-        session_limit_sang = excluded.session_limit_sang,
-        session_limit_chieu = excluded.session_limit_chieu
-    `, [dateKey, `${rule.name}`, rule.limitMorning, rule.limitAfternoon]);
+    await saveDaySchedule(dateKey, {
+      doctors: [],
+      ruleNote: String(rule.name),
+      dayDoctorReady: false,
+      sessionLimitSang: rule.limitMorning,
+      sessionLimitChieu: rule.limitAfternoon,
+      staffRows: [],
+    });
   }
 }
 
@@ -625,12 +626,39 @@ app.post("/api/rules/apply", async (req, res) => {
       Number(rule.limitAfternoon || 40),
     ]);
 
-    // Reset non-manual days in this month and re-apply
+    // Only UPDATE limits on existing non-manual days — do NOT delete staff data
     const { start, end } = monthBounds(month);
-    await run(`DELETE FROM staff_row WHERE date_key IN (SELECT date_key FROM day_schedule WHERE date_key BETWEEN ? AND ? AND is_manual = 0)`, [start, end]);
-    await run(`DELETE FROM day_schedule WHERE date_key BETWEEN ? AND ? AND is_manual = 0`, [start, end]);
+    await run(`
+      UPDATE day_schedule SET
+        session_limit_sang = ?,
+        session_limit_chieu = ?,
+        rule_note = ?
+      WHERE date_key BETWEEN ? AND ? AND is_manual = 0
+    `, [
+      Number(rule.limitMorning || 40),
+      Number(rule.limitAfternoon || 40),
+      String(rule.name || "Quy tắc mặc định"),
+      start, end,
+    ]);
 
-    await autoFillMonth(month);
+    // Create missing days (no data yet) from rule
+    const [year, monthIdx] = month.split("-").map(Number);
+    const lastDate = new Date(year, monthIdx, 0).getDate();
+    for (let day = 1; day <= lastDate; day += 1) {
+      const currentDate = new Date(year, monthIdx - 1, day);
+      const dateKey = formatDateKey(currentDate);
+      const existing = await get(`SELECT date_key FROM day_schedule WHERE date_key = ?`, [dateKey]);
+      if (!existing && (rule.weekdays || []).includes(currentDate.getDay())) {
+        await saveDaySchedule(dateKey, {
+          doctors: [],
+          ruleNote: String(rule.name || "Quy tắc mặc định"),
+          dayDoctorReady: false,
+          sessionLimitSang: Number(rule.limitMorning || 40),
+          sessionLimitChieu: Number(rule.limitAfternoon || 40),
+          staffRows: [],
+        });
+      }
+    }
 
     res.json({ ok: true });
   } catch (error) {

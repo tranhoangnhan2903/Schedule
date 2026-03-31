@@ -473,7 +473,7 @@ export default function App() {
 
   const monthSummary = calendarDays.map((day) => {
     const schedule = scheduleByDate[day.key] || getDefaultDaySchedule();
-    return { ...day, totals: getTotals(schedule) };
+    return { ...day, totals: getTotals(schedule), doctorReady: !!schedule.dayDoctorReady };
   });
 
   if (!authUser) {
@@ -553,6 +553,7 @@ export default function App() {
           <div className="calendar-grid">
             {monthSummary.map((day) => {
               const hasData = day.totals.patients > 0;
+              const isDoctorReady = day.doctorReady;
               return (
                 <button
                   type="button"
@@ -562,7 +563,8 @@ export default function App() {
                     day.key === selectedDateKey ? "selected" : "",
                     day.isToday ? "today" : "",
                     day.isCurrentMonth ? "" : "outside-month",
-                    hasData && day.isCurrentMonth ? "has-data" : "",
+                    hasData && day.isCurrentMonth && !isDoctorReady ? "has-data" : "",
+                    isDoctorReady && day.isCurrentMonth ? "doctor-ready" : "",
                   ].join(" ")}
                   onClick={() => setSelectedDateKey(day.key)}
                 >
